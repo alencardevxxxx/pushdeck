@@ -1019,18 +1019,21 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 @keyframes sw-track{0%,100%{transform:scale(1)}35%{transform:scale(1.03,.975)}}
 @keyframes sw-on{0%,100%{width:var(--sw-d)}35%{width:calc(var(--sw-d) + 5px)}}
 @keyframes sw-off{0%,100%{width:var(--sw-d);translate:0}35%{width:calc(var(--sw-d) + 5px);translate:-5px}}
-#acc-new{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px dashed var(--line);border-radius:18px;background:var(--card2);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .3s}
+#acc-new{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card2);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .3s}
 #acc-new:active{transform:scale(.97)}
-#acc-new .orb{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none}
-#acc-new .orb:before{content:"";position:absolute;inset:0;border:2px dashed var(--mut);border-radius:50%;animation:orb 9s linear infinite}
-#acc-new svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#acc-new .tx{display:flex;flex-direction:column;gap:3px}
+#acc-new .stk{display:flex;flex:none}
+#acc-new .stk i{position:relative;display:grid;place-items:center;overflow:hidden;width:40px;height:40px;border-radius:50%;border:2px solid var(--card2);background:var(--line);font-style:normal;font-weight:700;text-transform:uppercase}
+#acc-new .stk i+i{margin-left:-14px}
+#acc-new .stk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#acc-new .stk i:last-child{background:var(--fg);color:var(--bg)}
+#acc-new .stk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#acc-new .tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 #acc-new small{color:var(--mut)}
-#acc-new.ok{border-style:solid;border-color:var(--green)}
-#acc-new.ok .orb{color:var(--green)}
-#acc-new.ok .orb:before{border:2px solid var(--green);animation:none}
+#acc-new .go{color:var(--mut);font-size:24px}
+#acc-new.ok{border-color:var(--green)}
+#acc-new.ok .stk i:last-child{background:var(--green);color:#fff;animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.4)}}
 #md-tk{margin-bottom:8px}
-@keyframes orb{to{transform:rotate(360deg)}}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1060,7 +1063,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="sec">Conta</div>
     <div id="offbox"></div>
     <input id="token" type="hidden"><input id="acc-label" type="hidden"><button id="b-conn" type="button" hidden>Conectar</button>
-    <button type="button" id="acc-new" aria-haspopup="dialog"><span class="orb"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="tx"><b>Conectar uma conta</b><small>Toque para informar o token</small></span></button>
+    <button type="button" id="acc-new" aria-haspopup="dialog"><span class="stk"></span><span class="tx"><b>Conectar uma conta</b><small>Toque para informar o token</small></span><span class="go" aria-hidden="true">›</span></button>
     <div class="btns"><button class="btn" id="b-acc-save" disabled>Salvar</button></div>
     <div class="sec">Contas salvas neste aparelho</div>
     <div class="acc-wrap" id="acc-list"><div class="sk-w" role="status"><span class="sk-sr">Carregando…</span><div aria-hidden="true"><div class="sk-acc"><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:38%;height:13px"></i><i class="sk" style="width:64%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:30%;height:13px"></i><i class="sk" style="width:52%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div></div></div></div></div>
@@ -1669,14 +1672,16 @@ const Acc={cur:null,
 const ago2=ms=>{if(!ms)return'nunca usada';const m=Math.round((Date.now()-ms)/6e4);return m<1?'usada agora':m<60?'usada há '+m+' min':m<1440?'usada há '+Math.round(m/60)+' h':'usada há '+Math.round(m/1440)+' d'};
 function renderAccounts(){const b=$('#acc-list'),n=$('#acc-db');if(!b)return;
  if(!DBX.ready){b.innerHTML=SK.acct(2);n.textContent='';return}
- const L=Acc.list();
+ const L=Acc.list();stkUI();
  b.innerHTML=L.length?L.map((a,i)=>{const on=!!Acc.cur&&a.fp===Acc.cur,ini=esc((a.label||a.login||'?').trim().charAt(0));
   return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}${KB.btn('acc')}</div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Toque em Conectar uma conta</small></div>';
  const sql=DBX.mode==='sql';n.className='acc-db'+(sql?'':' ls');
  n.textContent=(sql?'Banco SQLite local':'Modo simples (o SQLite não carregou)')+' · '+L.length+' conta(s) · '+(CR.ok()?'tokens criptografados (AES-GCM)':'sem criptografia neste contexto')}
 /* nova conta: o token e digitado num modal e nunca aparece na tela */
 const tkEl=$('#token');let pend=null;
-function pendUI(){const c=$('#acc-new');c.classList.toggle('ok',!!pend);$('b',c).textContent=pend?'Token recebido':'Conectar uma conta';$('small',c).textContent=pend?'Toque em Salvar, ou aqui para trocar':'Toque para informar o token';$('#b-acc-save').disabled=!pend}
+function stkUI(){const L=Acc.list().slice(0,2);$('#acc-new .stk').innerHTML=L.map(a=>`<i>${esc((a.label||a.login||'?').trim().charAt(0))}${a.avatar?`<img alt="" referrerpolicy="no-referrer" src="${esc(a.avatar)}" onerror="this.remove()">`:''}</i>`).join('')+`<i><svg viewBox="0 0 24 24">${pend?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'}</svg></i>`}
+function pendUI(){stkUI();const c=$('#acc-new');c.classList.toggle('ok',!!pend);$('b',c).textContent=pend?'Token recebido':'Conectar uma conta';$('small',c).textContent=pend?'Toque em Salvar, ou aqui para trocar':'Toque para informar o token';$('#b-acc-save').disabled=!pend}
+stkUI();
 $('#acc-new').onclick=async()=>{const v=await dlg({title:'Nova conta',ok:'Pronto',html:'<input class="md-i" id="md-tk" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Token"><input class="md-i" id="md-lb" type="text" placeholder="apelido (opcional)" autocapitalize="off" aria-label="Apelido">',
   collect:box=>{const tk=$('#md-tk',box).value.trim();if(!tk){toast('Informe o token',1);return}return{tk,label:$('#md-lb',box).value.trim()}}});
  $('#md-box').innerHTML='';if(v){pend=v;pendUI()}};
