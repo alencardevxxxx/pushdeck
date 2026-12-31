@@ -1019,6 +1019,18 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 @keyframes sw-track{0%,100%{transform:scale(1)}35%{transform:scale(1.03,.975)}}
 @keyframes sw-on{0%,100%{width:var(--sw-d)}35%{width:calc(var(--sw-d) + 5px)}}
 @keyframes sw-off{0%,100%{width:var(--sw-d);translate:0}35%{width:calc(var(--sw-d) + 5px);translate:-5px}}
+#acc-new{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px dashed var(--line);border-radius:18px;background:var(--card2);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .3s}
+#acc-new:active{transform:scale(.97)}
+#acc-new .orb{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none}
+#acc-new .orb:before{content:"";position:absolute;inset:0;border:2px dashed var(--mut);border-radius:50%;animation:orb 9s linear infinite}
+#acc-new svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#acc-new .tx{display:flex;flex-direction:column;gap:3px}
+#acc-new small{color:var(--mut)}
+#acc-new.ok{border-style:solid;border-color:var(--green)}
+#acc-new.ok .orb{color:var(--green)}
+#acc-new.ok .orb:before{border:2px solid var(--green);animation:none}
+#md-tk{margin-bottom:8px}
+@keyframes orb{to{transform:rotate(360deg)}}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1047,8 +1059,9 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
   <div class="pane" data-n="Conta">
     <div class="sec">Conta</div>
     <div id="offbox"></div>
-    <div class="group"><div class="r"><span class="l">Token</span><div class="tkw"><input id="token" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ib" id="tk-eye" title="Mostrar token" aria-label="Mostrar token" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="ib" id="tk-cp" title="Copiar token" aria-label="Copiar token"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div></div><div class="r"><span class="l">Apelido</span><input id="acc-label" type="text" placeholder="opcional, ex: pessoal" autocapitalize="off"></div></div>
-    <div class="btns"><button class="btn" id="b-conn">Conectar</button><button class="btn gray" id="b-acc-save">Salvar conta</button></div>
+    <input id="token" type="hidden"><input id="acc-label" type="hidden"><button id="b-conn" type="button" hidden>Conectar</button>
+    <button type="button" id="acc-new" aria-haspopup="dialog"><span class="orb"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="tx"><b>Conectar uma conta</b><small>Toque para informar o token</small></span></button>
+    <div class="btns"><button class="btn" id="b-acc-save" disabled>Salvar</button></div>
     <div class="sec">Contas salvas neste aparelho</div>
     <div class="acc-wrap" id="acc-list"><div class="sk-w" role="status"><span class="sk-sr">Carregando…</span><div aria-hidden="true"><div class="sk-acc"><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:38%;height:13px"></i><i class="sk" style="width:64%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:30%;height:13px"></i><i class="sk" style="width:52%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div></div></div></div></div>
     <div class="acc-db" id="acc-db"></div>
@@ -1658,27 +1671,25 @@ function renderAccounts(){const b=$('#acc-list'),n=$('#acc-db');if(!b)return;
  if(!DBX.ready){b.innerHTML=SK.acct(2);n.textContent='';return}
  const L=Acc.list();
  b.innerHTML=L.length?L.map((a,i)=>{const on=!!Acc.cur&&a.fp===Acc.cur,ini=esc((a.label||a.login||'?').trim().charAt(0));
-  return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}${KB.btn('acc')}</div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Cole um token acima e toque em Salvar conta</small></div>';
+  return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}${KB.btn('acc')}</div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Toque em Conectar uma conta</small></div>';
  const sql=DBX.mode==='sql';n.className='acc-db'+(sql?'':' ls');
  n.textContent=(sql?'Banco SQLite local':'Modo simples (o SQLite não carregou)')+' · '+L.length+' conta(s) · '+(CR.ok()?'tokens criptografados (AES-GCM)':'sem criptografia neste contexto')}
-/* token: mostrar/ocultar e copiar */
-const EYE='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',EYEOFF='<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.7A17 17 0 002 12s3.6 7 10 7a9.8 9.8 0 004.3-1M9.9 9.9a3 3 0 004.2 4.2"/>';
-const tkEl=$('#token');let tkT;
-function tkShow(on){tkEl.type=on?'text':'password';const b=$('#tk-eye');b.querySelector('svg').innerHTML=on?EYEOFF:EYE;b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'Ocultar token':'Mostrar token';b.setAttribute('aria-label',b.title);clearTimeout(tkT);if(on)tkT=setTimeout(()=>tkShow(false),30000)}
-$('#tk-eye').onclick=()=>{buzz(6);tkShow(tkEl.type==='password')};
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();return ok}}
-$('#tk-cp').onclick=async()=>{const t=tkEl.value.trim();if(!t)return toast('Nenhum token para copiar',1);buzz(8);const ok=await copyText(t);toast(ok?'Token copiado':'Não foi possível copiar',!ok)};
-/* salvar / usar / renomear / remover */
-$('#b-acc-save').onclick=async()=>{const tk=tkEl.value.trim();if(!tk)return toast('Informe o token primeiro',1);if(!DBX.ready)return toast('O banco ainda está abrindo, tente de novo em instantes',1);
- const btn=$('#b-acc-save');btn.disabled=true;
- try{let u;if(GH.token===tk&&S.me)u=S.me;else{const r=await fetch('https://api.github.com/user',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk},cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'token inválido ou expirado':'o GitHub respondeu '+r.status);u=await r.json()}
-  const label=$('#acc-label').value.trim()||u.login,res=await Acc.add(tk,{label,login:u.login,avatar:u.avatar_url,rename:true});
-  await DBX.persist();renderAccounts();toast(res.existed?'Conta atualizada: '+label:'Conta salva: '+label)}
+/* nova conta: o token e digitado num modal e nunca aparece na tela */
+const tkEl=$('#token');let pend=null;
+function pendUI(){const c=$('#acc-new');c.classList.toggle('ok',!!pend);$('b',c).textContent=pend?'Token recebido':'Conectar uma conta';$('small',c).textContent=pend?'Toque em Salvar, ou aqui para trocar':'Toque para informar o token';$('#b-acc-save').disabled=!pend}
+$('#acc-new').onclick=async()=>{const v=await dlg({title:'Nova conta',ok:'Pronto',html:'<input class="md-i" id="md-tk" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Token"><input class="md-i" id="md-lb" type="text" placeholder="apelido (opcional)" autocapitalize="off" aria-label="Apelido">',
+  collect:box=>{const tk=$('#md-tk',box).value.trim();if(!tk){toast('Informe o token',1);return}return{tk,label:$('#md-lb',box).value.trim()}}});
+ $('#md-box').innerHTML='';if(v){pend=v;pendUI()}};
+$('#b-acc-save').onclick=async()=>{if(!pend)return;if(!DBX.ready)return toast('O banco ainda está abrindo, tente de novo em instantes',1);
+ const btn=$('#b-acc-save'),{tk}=pend;btn.disabled=true;
+ try{const r=await fetch('https://api.github.com/user',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk},cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'token inválido ou expirado':'o GitHub respondeu '+r.status);
+  const u=await r.json(),label=pend.label||u.login;await Acc.add(tk,{label,login:u.login,avatar:u.avatar_url,rename:true});await DBX.persist();
+  pend=null;tkEl.value=tk;$('#acc-label').value=label;await connect();renderAccounts()}
  catch(e){toast('Não salvou: '+(e.message||e),1)}
- btn.disabled=false};
+ pendUI()};
 async function accAct(k,id,b){const a=Acc.list().find(x=>x.id===id);if(!a)return;buzz(6);
  if(k==='use'){b.disabled=true;const tk=await Acc.token(id);if(!tk){b.disabled=false;return toast('Não consegui ler o token salvo. Remova a conta e salve de novo.',1)}
-  tkEl.value=tk;$('#acc-label').value=a.label;tkShow(false);await connect();renderAccounts()}
+  tkEl.value=tk;$('#acc-label').value=a.label;await connect();renderAccounts()}
  else if(k==='ren'){const n=await dlg({title:'Renomear conta',input:{value:a.label,placeholder:'apelido'},ok:'Salvar'});if(n==null)return;const v=String(n).trim();if(!v)return toast('O nome não pode ficar vazio',1);DBX.b.set(id,{label:v});DBX.persist();renderAccounts();toast('Conta renomeada')}
  else if(k==='rm'){if(!await dlg({title:'Remover conta?',text:`${a.label}${a.login?' (@'+a.login+')':''}\nO token salvo será apagado deste aparelho.`,ok:'Remover',danger:true}))return;DBX.b.del(id);DBX.persist();renderAccounts();toast('Conta removida')}}
 $('#acc-list').onclick=e=>{const b=e.target.closest('button[data-a]'),el=e.target.closest('.acct');if(!b||!el)return;accAct(b.dataset.a,+el.dataset.id,b)};
