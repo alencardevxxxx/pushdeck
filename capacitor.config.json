@@ -1,0 +1,10 @@
+{
+  "appId": "com.pushdeck.app",
+  "appName": "Pushdeck",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": {
+    "url": "https://pushdeck.onrender.com/",
+    "cleartext": false
+  }
+}
