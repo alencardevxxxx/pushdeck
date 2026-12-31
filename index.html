@@ -2829,7 +2829,7 @@ async function browse(F,path){
 document.addEventListener('click',async e=>{
  if(!e.target.closest('#b-files'))return;e.preventDefault();e.stopImmediatePropagation();
  const C=window.Capacitor,F=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.Filesystem;
- if(F)return browse(F,'Download');
+ if(F)return pick(); /* APK: abre direto o seletor do Android */
  if(window.showOpenFilePicker){try{const hs=await showOpenFilePicker({multiple:true,startIn:'downloads'});return addFiles(await Promise.all(hs.map(h=>h.getFile())))}catch(err){if(err.name==='AbortError')return}}
  pick()},true);
 })();
