@@ -1383,7 +1383,13 @@ async commit(o,r,b,files,dels,message,prog,ctl){ctl=ctl||{};const sig=ctl.signal
  chk=()=>{if(sig&&sig.aborted)throw Object.assign(new Error('Operação interrompida'),{aborted:true})},slp=ms=>new Promise(k=>setTimeout(k,ms));
  const op=LGR.begin({kind:ctl.kind||'envio',repo:o+'/'+r,branch:b,msg:message,dels:dels.length,files:files.map(f=>({path:f.path,size:f.size||0}))});
  try{
- op.stage('ref');const refA=await this.req(`${p}/ref/heads/${encodeURIComponent(b)}`,so);op.stage('parent');const parA=await this.req(`${p}/commits/${refA.object.sha}`,so);
+ op.stage('ref');const rr=()=>this.req(`${p}/ref/heads/${encodeURIComponent(b)}`,so);let refA;
+ try{refA=await rr()}catch(e){if(!/repository is empty/i.test(e.message))throw e;
+  /* a API Git nao aceita repositorio vazio: cria o 1o commit pela API de conteudo */
+  const f=files.find(x=>!x.sha&&!x.path.startsWith('.github/'))||files.find(x=>!x.sha);if(!f)throw e;chk();
+  await this.req(`/repos/${o}/${r}/contents/${encP(f.path)}`,{method:'PUT',body:JSON.stringify({message,content:await f.b64()})});
+  refA=await rr()}
+ op.stage('parent');const parA=await this.req(`${p}/commits/${refA.object.sha}`,so);
  const tree=new Array(files.length);let nx=0,done=0;op.stage('blobs');
  const up=async f=>{if(f.sha){op.file(f.path,'skip');return{sha:f.sha}}op.file(f.path,'run');const body=JSON.stringify({content:await f.b64(),encoding:'base64'});
   for(let n=0;;n++){chk();try{const x=await this.req(`${p}/blobs`,Object.assign({method:'POST',body},so));op.file(f.path,'ok',body.length);return x}
@@ -1685,6 +1691,8 @@ async function loadBranches(){
  if(def){setPick('p-branch',def);tp=loadTree()}
  const bs=await bp;if(rv().join('/')!==rk)return;
  branches=bs.map(b=>b.name);
+ /* repositorio vazio: ainda nao ha branch, mantem a padrao */
+ if(!branches.length){branches=[def||'main'];setPick('p-branch',branches[0]);await(tp||loadTree());return}
  if(!def){setPick('p-branch',branches[0]);await loadTree();return}
  if(!branches.includes(def)){setPick('p-branch',branches[0]);await loadTree();return}
  await tp}
@@ -1707,7 +1715,7 @@ async function loadTree(){
   applyTree(t,tk)}
  catch(e){if(my!==S.treeReq)return;
   if(!cached){S.tree=[];S.paths=new Set();dirs=[];S.treeFor=tk;TC.delete(tk);render()}
-  toast('Árvore: '+e.message,1)}
+  if(!/repository is empty/i.test(e.message))toast('Árvore: '+e.message,1)}
  finally{if(my===S.treeReq){S.ldTree=false;$('#rtree').removeAttribute('aria-busy');if(!S.tree.length){try{renderRepo()}catch(_){}exTree()}}}}
 /* ---------- branches e pull requests ---------- */
 pick('p-pr-head','De (head)',()=>branches.map(b=>({v:b,l:b})));pick('p-pr-base','Para (base)',()=>branches.map(b=>({v:b,l:b})));
